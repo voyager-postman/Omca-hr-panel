@@ -421,7 +421,6 @@ export default function HrDashboard() {
           </>
         )}
       </div>
-      <div className="hospital-dashboard-footer">2026 © OMCA HR Panel</div>
     </div>
   );
 }

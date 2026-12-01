@@ -29,6 +29,7 @@ export default function Navbar() {
 
       <ul className="nav user-menu float-right align-items-center">
         <li className="nav-item d-none d-md-flex align-items-center mr-3">
+          <span className="text-white small fw-bold mr-2">OMCA HR Panel</span>
           <span className="hr-role-pill">
             {hrRole}
             {hrDetails?.employeeCode ? ` • ${hrDetails.employeeCode}` : ""}

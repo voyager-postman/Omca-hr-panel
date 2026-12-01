@@ -3,7 +3,7 @@ import { NavLink } from "react-router-dom";
 import { useHrAuth } from "../context/HrAuthContext";
 
 export default function Sidebar() {
-  const { hrRole, isAdmin, isHR, isManager, hasPermission, hasAnyPermission } =
+  const { isAdmin, isHR, isManager, hasPermission, hasAnyPermission } =
     useHrAuth();
 
   const menuItems = [
@@ -11,7 +11,7 @@ export default function Sidebar() {
       path: "/dashboard",
       icon: "fa-dashboard",
       label: "HR Dashboard",
-      visible: hasPermission("canViewHR"),
+      visible: true,
     },
     {
       path: "/staff",
@@ -98,12 +98,6 @@ export default function Sidebar() {
     <div className="sidebar" id="sidebar">
       <div className="sidebar-inner slimscroll">
         <div id="sidebar-menu" className="sidebar-menu">
-          <div className="px-3 py-2 border-bottom mb-2">
-            <small className="text-muted text-uppercase fw-bold d-block">
-              OMCA HR Panel
-            </small>
-            <small className="text-info fw-semibold">Role: {hrRole}</small>
-          </div>
           <ul>
             {menuItems
               .filter((item) => item.visible)

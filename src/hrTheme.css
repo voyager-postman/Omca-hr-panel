@@ -214,10 +214,10 @@
 }
 
 .hr-role-pill {
-  background: rgba(34, 199, 184, 0.14);
-  color: #0f766e;
-  border: 1px solid rgba(34, 199, 184, 0.35);
-  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  padding: 4px 12px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 700;
