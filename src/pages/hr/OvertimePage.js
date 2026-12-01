@@ -21,6 +21,7 @@ export default function OvertimePage() {
 
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [filters, setFilters] = useState({
     status: "",
     fromDate: "",
@@ -60,6 +61,7 @@ export default function OvertimePage() {
 
   const handleRequest = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       await hrApi.requestOvertime({
         ...reqForm,
@@ -70,12 +72,15 @@ export default function OvertimePage() {
       loadOvertime();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to request overtime"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleReview = async (e) => {
     e.preventDefault();
     if (!reviewModal.item?._id) return;
+    setSubmitting(true);
     try {
       await hrApi.reviewOvertime(reviewModal.item._id, {
         ...reviewForm,
@@ -87,6 +92,8 @@ export default function OvertimePage() {
       loadOvertime();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to review overtime"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -245,8 +252,12 @@ export default function OvertimePage() {
               type="submit"
               form="ot-req-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Submit Request
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Submitting..." : "Submit Request"}
             </button>
           </>
         }
@@ -310,8 +321,12 @@ export default function OvertimePage() {
               type="submit"
               form="ot-review-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Submit Review
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Submitting..." : "Submit Review"}
             </button>
           </>
         }

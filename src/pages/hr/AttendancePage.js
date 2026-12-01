@@ -29,6 +29,7 @@ export default function AttendancePage() {
   const [staffList, setStaffList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [punchLoading, setPunchLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const [isWfh, setIsWfh] = useState(false);
   const [breakMins, setBreakMins] = useState(60);
@@ -168,6 +169,7 @@ export default function AttendancePage() {
 
   const handleRegularize = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       const payload = {
         ...regForm,
@@ -184,11 +186,14 @@ export default function AttendancePage() {
       loadAttendance();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Regularization failed"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleManualSubmit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       await hrApi.manualAttendance({
         ...manualForm,
@@ -204,11 +209,14 @@ export default function AttendancePage() {
       loadAttendance();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to save manual attendance"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleBiometricSync = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       const punches = JSON.parse(bioJson);
       const res = await hrApi.biometricSync({ punches });
@@ -217,6 +225,8 @@ export default function AttendancePage() {
       loadAttendance();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Biometric sync failed"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -570,8 +580,12 @@ export default function AttendancePage() {
               type="submit"
               form="reg-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Submit Request
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Submitting..." : "Submit Request"}
             </button>
           </>
         }
@@ -660,8 +674,12 @@ export default function AttendancePage() {
               type="submit"
               form="manual-att-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Save Attendance
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Saving..." : "Save Attendance"}
             </button>
           </>
         }
@@ -772,8 +790,12 @@ export default function AttendancePage() {
               type="submit"
               form="bio-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Sync Punches
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Syncing..." : "Sync Punches"}
             </button>
           </>
         }

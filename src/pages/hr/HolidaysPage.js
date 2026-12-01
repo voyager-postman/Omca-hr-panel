@@ -21,6 +21,7 @@ export default function HolidaysPage() {
 
   const [holidays, setHolidays] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [year, setYear] = useState(new Date().getFullYear());
   const [typeFilter, setTypeFilter] = useState("All");
 
@@ -49,6 +50,7 @@ export default function HolidaysPage() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       const payload = {
         ...form,
@@ -71,6 +73,8 @@ export default function HolidaysPage() {
       loadHolidays();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to save holiday"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -231,8 +235,12 @@ export default function HolidaysPage() {
               type="submit"
               form="holiday-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Save Holiday
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Saving..." : "Save Holiday"}
             </button>
           </>
         }

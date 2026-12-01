@@ -15,6 +15,7 @@ export default function SettingsPage() {
   const [tab, setTab] = useState(canSettings ? "settings" : "roles");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [savingRole, setSavingRole] = useState(null);
 
   const [settings, setSettings] = useState({
     companyName: "OMCA Healthcare",
@@ -115,6 +116,7 @@ export default function SettingsPage() {
   };
 
   const saveRoleTemplate = async (template) => {
+    setSavingRole(template.hrRole);
     try {
       await hrApi.updateRolesPermissions({
         hrRole: template.hrRole,
@@ -123,6 +125,8 @@ export default function SettingsPage() {
       toast.success(`Updated ${template.hrRole} permissions`);
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to update role template"));
+    } finally {
+      setSavingRole(null);
     }
   };
 
@@ -379,6 +383,9 @@ export default function SettingsPage() {
                 className="btn hr-btn-primary"
                 disabled={saving}
               >
+                {saving && (
+                  <span className="spinner-border spinner-border-sm mr-1" />
+                )}
                 {saving ? "Saving..." : "Save HR Settings"}
               </button>
             </div>
@@ -427,9 +434,15 @@ export default function SettingsPage() {
                       key={rt.hrRole}
                       type="button"
                       className="btn btn-sm hr-btn-primary"
+                      disabled={savingRole === rt.hrRole}
                       onClick={() => saveRoleTemplate(rt)}
                     >
-                      Save {rt.hrRole} Template
+                      {savingRole === rt.hrRole && (
+                        <span className="spinner-border spinner-border-sm mr-1" />
+                      )}
+                      {savingRole === rt.hrRole
+                        ? "Saving..."
+                        : `Save ${rt.hrRole} Template`}
                     </button>
                   ))}
               </div>

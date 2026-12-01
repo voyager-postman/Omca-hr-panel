@@ -22,6 +22,7 @@ export default function LeavesPage() {
   const [leaveTypes, setLeaveTypes] = useState([]);
   const [staffList, setStaffList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
   const [filters, setFilters] = useState({ status: "", page: 1, limit: 20 });
   const [meta, setMeta] = useState({ total: 0, totalPages: 1 });
@@ -94,6 +95,7 @@ export default function LeavesPage() {
 
   const handleApplyLeave = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       if (applyForm.files.length > 0) {
         const fd = new FormData();
@@ -118,6 +120,8 @@ export default function LeavesPage() {
       loadAll();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to apply leave"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -143,6 +147,7 @@ export default function LeavesPage() {
 
   const handleSaveLeaveType = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       if (typeModal.editId) {
         await hrApi.updateLeaveType(typeModal.editId, typeForm);
@@ -155,11 +160,14 @@ export default function LeavesPage() {
       loadAll();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to save leave type"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleAllocate = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       const payload = {
         year: Number(allocForm.year),
@@ -173,6 +181,8 @@ export default function LeavesPage() {
       loadAll();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Allocation failed"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -457,8 +467,12 @@ export default function LeavesPage() {
               type="submit"
               form="apply-leave-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Submit Leave
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Submitting..." : "Submit Leave"}
             </button>
           </>
         }
@@ -568,8 +582,12 @@ export default function LeavesPage() {
               type="submit"
               form="leave-type-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Save
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Saving..." : "Save"}
             </button>
           </>
         }
@@ -677,8 +695,12 @@ export default function LeavesPage() {
               type="submit"
               form="alloc-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Allocate
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Allocating..." : "Allocate"}
             </button>
           </>
         }

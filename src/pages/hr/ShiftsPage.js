@@ -44,6 +44,7 @@ export default function ShiftsPage() {
   const [assignments, setAssignments] = useState([]);
   const [staffList, setStaffList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
   const [shiftModal, setShiftModal] = useState({ open: false, editId: null });
   const [shiftForm, setShiftForm] = useState(EMPTY_SHIFT);
@@ -94,6 +95,7 @@ export default function ShiftsPage() {
 
   const handleSaveShift = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       if (shiftModal.editId) {
         await hrApi.updateShift(shiftModal.editId, shiftForm);
@@ -106,6 +108,8 @@ export default function ShiftsPage() {
       loadData();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to save shift"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -115,6 +119,7 @@ export default function ShiftsPage() {
       toast.warning("Select a shift and at least one staff member");
       return;
     }
+    setSubmitting(true);
     try {
       await hrApi.assignShift(assignForm);
       toast.success("Shift assigned to selected staff");
@@ -122,6 +127,8 @@ export default function ShiftsPage() {
       loadData();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to assign shift"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -298,8 +305,12 @@ export default function ShiftsPage() {
               type="submit"
               form="shift-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Save Shift
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Saving..." : "Save Shift"}
             </button>
           </>
         }
@@ -482,8 +493,12 @@ export default function ShiftsPage() {
               type="submit"
               form="assign-shift-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Assign Shift
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Assigning..." : "Assign Shift"}
             </button>
           </>
         }

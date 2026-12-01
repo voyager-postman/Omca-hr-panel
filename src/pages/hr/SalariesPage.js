@@ -38,6 +38,7 @@ export default function SalariesPage() {
   const [myCurrent, setMyCurrent] = useState(null);
   const [staffList, setStaffList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [page, setPage] = useState(1);
   const [meta, setMeta] = useState({ total: 0, totalPages: 1 });
 
@@ -96,6 +97,7 @@ export default function SalariesPage() {
       toast.warning("Please select a staff member");
       return;
     }
+    setSubmitting(true);
     try {
       const { userId, ...body } = form;
       await hrApi.assignSalary(userId, {
@@ -115,6 +117,8 @@ export default function SalariesPage() {
       loadData();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to assign salary"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -286,8 +290,12 @@ export default function SalariesPage() {
               type="submit"
               form="salary-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Save Structure
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Saving..." : "Save Structure"}
             </button>
           </>
         }

@@ -12,6 +12,7 @@ export default function AdvancesPage() {
 
   const [advances, setAdvances] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [statusFilter, setStatusFilter] = useState("All");
 
   const [reqModal, setReqModal] = useState(false);
@@ -50,6 +51,7 @@ export default function AdvancesPage() {
 
   const handleRequest = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       await hrApi.requestAdvance({
         ...reqForm,
@@ -63,12 +65,15 @@ export default function AdvancesPage() {
       loadAdvances();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to request advance"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleReview = async (e) => {
     e.preventDefault();
     if (!revModal.item?._id) return;
+    setSubmitting(true);
     try {
       await hrApi.reviewAdvance(revModal.item._id, revForm);
       toast.success(`Advance ${revForm.action.toLowerCase()}d`);
@@ -76,6 +81,8 @@ export default function AdvancesPage() {
       loadAdvances();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Review failed"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -208,8 +215,12 @@ export default function AdvancesPage() {
               type="submit"
               form="adv-req-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Submit Request
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Submitting..." : "Submit Request"}
             </button>
           </>
         }
@@ -311,8 +322,12 @@ export default function AdvancesPage() {
               type="submit"
               form="adv-rev-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Submit
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Submitting..." : "Submit"}
             </button>
           </>
         }

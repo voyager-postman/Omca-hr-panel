@@ -12,6 +12,7 @@ export default function PaymentsPage() {
 
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [modal, setModal] = useState(false);
   const [form, setForm] = useState({
     payrollDetailId: "",
@@ -40,6 +41,7 @@ export default function PaymentsPage() {
 
   const handleRecordPayment = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       await hrApi.recordPayment({
         ...form,
@@ -50,6 +52,8 @@ export default function PaymentsPage() {
       loadPayments();
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to record payment"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -137,8 +141,12 @@ export default function PaymentsPage() {
               type="submit"
               form="payment-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Save Payment
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Saving..." : "Save Payment"}
             </button>
           </>
         }

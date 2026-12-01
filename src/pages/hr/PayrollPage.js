@@ -17,6 +17,7 @@ export default function PayrollPage() {
   const [selectedRun, setSelectedRun] = useState(null);
   const [details, setDetails] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [genForm, setGenForm] = useState({
     payrollMonth: now.getMonth() + 1,
     payrollYear: now.getFullYear(),
@@ -68,6 +69,7 @@ export default function PayrollPage() {
   };
 
   const handleGenerate = async () => {
+    setSubmitting(true);
     try {
       const res = await hrApi.generatePayroll({
         payrollMonth: Number(genForm.payrollMonth),
@@ -79,6 +81,8 @@ export default function PayrollPage() {
       if (createdId) inspectRun(createdId);
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Payroll generation failed"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -112,6 +116,7 @@ export default function PayrollPage() {
 
   const handleSaveDetailEdit = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       await hrApi.updatePayrollDetail(editModal.detail._id, {
         bonus: Number(editForm.bonus),
@@ -124,11 +129,14 @@ export default function PayrollPage() {
       if (selectedRun?._id) inspectRun(selectedRun._id);
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to update detail"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleSaveAdjustment = async (e) => {
     e.preventDefault();
+    setSubmitting(true);
     try {
       await hrApi.adjustPayrollDetail(adjModal.detail._id, {
         ...adjForm,
@@ -139,6 +147,8 @@ export default function PayrollPage() {
       if (selectedRun?._id) inspectRun(selectedRun._id);
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Adjustment failed"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -181,9 +191,15 @@ export default function PayrollPage() {
               <button
                 type="button"
                 className="btn hr-btn-primary btn-sm"
+                disabled={submitting}
                 onClick={handleGenerate}
               >
-                <i className="fa fa-calculator mr-1" /> Generate Preview
+                {submitting ? (
+                  <span className="spinner-border spinner-border-sm mr-1" />
+                ) : (
+                  <i className="fa fa-calculator mr-1" />
+                )}
+                {submitting ? "Generating..." : "Generate Preview"}
               </button>
             </div>
           )}
@@ -366,8 +382,12 @@ export default function PayrollPage() {
               type="submit"
               form="edit-detail-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Save
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Saving..." : "Save"}
             </button>
           </>
         }
@@ -438,8 +458,12 @@ export default function PayrollPage() {
               type="submit"
               form="adj-form"
               className="btn hr-btn-primary"
+              disabled={submitting}
             >
-              Apply Adjustment
+              {submitting && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
+              {submitting ? "Applying..." : "Apply Adjustment"}
             </button>
           </>
         }

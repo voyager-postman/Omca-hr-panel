@@ -523,6 +523,9 @@ export default function StaffManagement() {
               className="btn hr-btn-primary"
               disabled={saving}
             >
+              {saving && (
+                <span className="spinner-border spinner-border-sm mr-1" />
+              )}
               {saving ? "Saving..." : "Save HR Profile"}
             </button>
           </>
