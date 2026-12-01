@@ -17,7 +17,7 @@ import {
 } from "../../utils/formatters";
 
 export default function AttendancePage() {
-  const { hasPermission, hasAnyPermission } = useHrAuth();
+  const { userId: myUserId, hasPermission, hasAnyPermission } = useHrAuth();
   const canManage = hasPermission("canManageAttendance");
   const canApprove = hasAnyPermission([
     "canApproveAttendance",
@@ -25,6 +25,7 @@ export default function AttendancePage() {
   ]);
 
   const [records, setRecords] = useState([]);
+  const [todayRecord, setTodayRecord] = useState(null);
   const [staffList, setStaffList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [punchLoading, setPunchLoading] = useState(false);
@@ -84,15 +85,27 @@ export default function AttendancePage() {
   const loadAttendance = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await hrApi.getAttendance(filters);
+      const todayIso = getTodayIso();
+      const [res, todayRes] = await Promise.all([
+        hrApi.getAttendance(filters),
+        hrApi
+          .getAttendance({
+            ...(myUserId ? { userId: myUserId } : {}),
+            fromDate: todayIso,
+            toDate: todayIso,
+            limit: 1,
+          })
+          .catch(() => null),
+      ]);
       setRecords(res?.data || []);
       setMeta({ total: res?.total || 0, totalPages: res?.totalPages || 1 });
+      setTodayRecord(todayRes?.data?.[0] || null);
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to load attendance records"));
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [filters, myUserId]);
 
   useEffect(() => {
     loadAttendance();
@@ -295,24 +308,35 @@ export default function AttendancePage() {
                   <button
                     type="button"
                     className="btn btn-light btn-sm fw-bold"
-                    disabled={punchLoading}
+                    disabled={punchLoading || Boolean(todayRecord?.checkIn)}
                     onClick={() => handlePunch("in")}
                   >
-                    <i className="fa fa-sign-in text-success mr-1" /> Check In
+                    <i className="fa fa-sign-in text-success mr-1" />{" "}
+                    {todayRecord?.checkIn
+                      ? `In (${formatTime(todayRecord.checkIn)})`
+                      : "Check In"}
                   </button>
                   <button
                     type="button"
                     className="btn btn-dark btn-sm fw-bold"
-                    disabled={punchLoading}
+                    disabled={
+                      punchLoading ||
+                      !todayRecord?.checkIn ||
+                      Boolean(todayRecord?.checkOut)
+                    }
                     onClick={() => handlePunch("out")}
                   >
-                    <i className="fa fa-sign-out text-warning mr-1" /> Check Out
+                    <i className="fa fa-sign-out text-warning mr-1" />{" "}
+                    {todayRecord?.checkOut
+                      ? `Out (${formatTime(todayRecord.checkOut)})`
+                      : "Check Out"}
                   </button>
                   <label className="mb-0 small text-white d-inline-flex align-items-center">
                     <input
                       type="checkbox"
                       className="mr-1"
                       checked={isWfh}
+                      disabled={Boolean(todayRecord?.checkIn)}
                       onChange={(e) => setIsWfh(e.target.checked)}
                     />
                     WFH

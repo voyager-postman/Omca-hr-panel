@@ -10,6 +10,8 @@ import {
   downloadBlobFile,
   formatCurrency,
   formatDate,
+  formatTime,
+  getTodayIso,
 } from "../../utils/formatters";
 import { LoadingSpinner, StatusBadge } from "../../components/CommonUI";
 
@@ -17,6 +19,7 @@ export default function HrDashboard() {
   const navigate = useNavigate();
   const { name, hrRole, hrDetails } = useHrAuth();
   const [data, setData] = useState(null);
+  const [todayPunch, setTodayPunch] = useState(null);
   const [loading, setLoading] = useState(true);
   const [punchLoading, setPunchLoading] = useState(false);
   const [isWfh, setIsWfh] = useState(false);
@@ -24,8 +27,15 @@ export default function HrDashboard() {
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await hrApi.getDashboard();
+      const todayIso = getTodayIso();
+      const [res, attRes] = await Promise.all([
+        hrApi.getDashboard(),
+        hrApi
+          .getAttendance({ fromDate: todayIso, toDate: todayIso, limit: 1 })
+          .catch(() => null),
+      ]);
       setData(res?.data || res);
+      setTodayPunch(attRes?.data?.[0] || null);
     } catch (err) {
       toast.error(getApiErrorMessage(err, "Failed to load HR dashboard"));
     } finally {
@@ -158,26 +168,37 @@ export default function HrDashboard() {
                     <button
                       type="button"
                       className="btn btn-light btn-sm fw-bold px-3"
-                      disabled={punchLoading}
+                      disabled={punchLoading || Boolean(todayPunch?.checkIn)}
                       onClick={() => handleQuickPunch("in")}
                     >
                       <i className="fa fa-sign-in mr-1 text-success" />{" "}
-                      {punchLoading ? "Please wait..." : "Quick Check In"}
+                      {punchLoading
+                        ? "Please wait..."
+                        : todayPunch?.checkIn
+                          ? `Checked In (${formatTime(todayPunch.checkIn)})`
+                          : "Quick Check In"}
                     </button>
                     <button
                       type="button"
                       className="btn btn-dark btn-sm fw-bold px-3"
-                      disabled={punchLoading}
+                      disabled={
+                        punchLoading ||
+                        !todayPunch?.checkIn ||
+                        Boolean(todayPunch?.checkOut)
+                      }
                       onClick={() => handleQuickPunch("out")}
                     >
-                      <i className="fa fa-sign-out mr-1 text-warning" /> Quick
-                      Check Out
+                      <i className="fa fa-sign-out mr-1 text-warning" />{" "}
+                      {todayPunch?.checkOut
+                        ? `Checked Out (${formatTime(todayPunch.checkOut)})`
+                        : "Quick Check Out"}
                     </button>
                     <label className="mb-0 ml-2 d-inline-flex align-items-center text-white small">
                       <input
                         type="checkbox"
                         className="mr-1"
                         checked={isWfh}
+                        disabled={Boolean(todayPunch?.checkIn)}
                         onChange={(e) => setIsWfh(e.target.checked)}
                       />
                       Work From Home
