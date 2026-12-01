@@ -3,8 +3,10 @@ import { toast } from "react-toastify";
 import { hrApi } from "../../utils/hrApi";
 import {
   AVAILABLE_PERMISSION_KEYS,
+  IMAGE_BASE_URL,
   getApiErrorMessage,
 } from "../../config/apiConfig";
+import defaultUser from "../../img/user.jpg";
 import { useHrAuth } from "../../context/HrAuthContext";
 import {
   LoadingSpinner,
@@ -270,12 +272,10 @@ export default function StaffManagement() {
                 <table className="table table-hover hr-table">
                   <thead>
                     <tr>
-                      <th>Emp Code</th>
-                      <th>Staff Name</th>
+                      <th>Staff</th>
+                      <th>Phone & Country</th>
                       <th>CRM / HR Role</th>
-                      <th>Department & Designation</th>
-                      <th>Reporting Manager</th>
-                      <th>Salary Type</th>
+                      <th>HR Info</th>
                       <th>Status</th>
                       <th className="text-right">Actions</th>
                     </tr>
@@ -283,63 +283,108 @@ export default function StaffManagement() {
                   <tbody>
                     {staffList.length === 0 ? (
                       <tr>
-                        <td colSpan="8" className="text-center text-muted py-4">
+                        <td colSpan="6" className="text-center text-muted py-4">
                           No staff records found.
                         </td>
                       </tr>
                     ) : (
-                      staffList.map((s) => (
-                        <tr key={s._id}>
-                          <td>
-                            <strong>
-                              {s.hrDetails?.employeeCode || "—"}
-                            </strong>
-                          </td>
-                          <td>
-                            <div className="fw-semibold">{s.name}</div>
-                            <small className="text-muted">{s.email}</small>
-                          </td>
-                          <td>
-                            <span className="hr-badge hr-badge-info mr-1">
-                              {s.hrRole || s.effectiveHrRole || "Employee"}
-                            </span>
-                            <small className="text-muted d-block">
-                              CRM: {s.role || "-"}
-                            </small>
-                          </td>
-                          <td>
-                            <div>{s.hrDetails?.department || "-"}</div>
-                            <small className="text-muted">
-                              {s.hrDetails?.designation || ""}
-                            </small>
-                          </td>
-                          <td>{s.hrDetails?.reportingManager?.name || "-"}</td>
-                          <td>{s.hrDetails?.salaryType || "-"}</td>
-                          <td>
-                            <StatusBadge
-                              status={s.status === 1 ? "Active" : "Inactive"}
-                            />
-                          </td>
-                          <td className="text-right text-nowrap">
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-outline-info mr-1"
-                              onClick={() => openViewModal(s._id)}
-                            >
-                              <i className="fa fa-eye" /> View
-                            </button>
-                            {canEdit && (
+                      staffList.map((s) => {
+                        const imgSrc = s.profileImage
+                          ? s.profileImage.startsWith("http")
+                            ? s.profileImage
+                            : `${IMAGE_BASE_URL}${s.profileImage}`
+                          : defaultUser;
+                        const hrRoleLabel =
+                          s.hrRole || s.effectiveHrRole || "Employee";
+                        return (
+                          <tr key={s._id}>
+                            <td>
+                              <div className="d-flex align-items-center">
+                                <img
+                                  src={imgSrc}
+                                  alt={s.name}
+                                  className="rounded-circle mr-2"
+                                  width="34"
+                                  height="34"
+                                  style={{ objectFit: "cover" }}
+                                  onError={(e) => {
+                                    e.currentTarget.src = defaultUser;
+                                  }}
+                                />
+                                <div>
+                                  <div className="fw-semibold">{s.name}</div>
+                                  <small className="text-muted">
+                                    {s.email}
+                                  </small>
+                                </div>
+                              </div>
+                            </td>
+                            <td>
+                              <div>
+                                {s.phoneCode ? `${s.phoneCode} ` : ""}
+                                {s.phone_no || "-"}
+                              </div>
+                              <small className="text-muted">
+                                {s.country || "-"}
+                                {s.gender ? ` • ${s.gender}` : ""}
+                              </small>
+                            </td>
+                            <td>
+                              <span className="hr-badge hr-badge-info mr-1">
+                                {hrRoleLabel}
+                              </span>
+                              <small className="text-muted d-block">
+                                CRM: {s.role || "-"}
+                              </small>
+                            </td>
+                            <td>
+                              {s.hrDetails?.employeeCode && (
+                                <div className="fw-semibold">
+                                  {s.hrDetails.employeeCode}
+                                </div>
+                              )}
+                              {s.hrDetails?.department ||
+                              s.hrDetails?.designation ? (
+                                <small className="d-block">
+                                  {s.hrDetails?.department || "-"}{" "}
+                                  {s.hrDetails?.designation
+                                    ? `(${s.hrDetails.designation})`
+                                    : ""}
+                                </small>
+                              ) : null}
+                              <small className="text-muted">
+                                {s.hrDetails?.salaryType || "Not set"}
+                                {s.hrDetails?.workTimezone
+                                  ? ` • ${s.hrDetails.workTimezone}`
+                                  : ""}
+                              </small>
+                            </td>
+                            <td>
+                              <StatusBadge
+                                status={s.status === 1 ? "Active" : "Inactive"}
+                              />
+                            </td>
+                            <td className="text-right text-nowrap">
                               <button
                                 type="button"
-                                className="btn btn-sm hr-btn-primary"
-                                onClick={() => openEditModal(s)}
+                                className="btn btn-sm btn-outline-info mr-1"
+                                onClick={() => openViewModal(s._id)}
                               >
-                                <i className="fa fa-edit" /> HR Profile
+                                <i className="fa fa-eye" /> View
                               </button>
-                            )}
-                          </td>
-                        </tr>
-                      ))
+                              {canEdit && (
+                                <button
+                                  type="button"
+                                  className="btn btn-sm hr-btn-primary"
+                                  onClick={() => openEditModal(s)}
+                                >
+                                  <i className="fa fa-edit" /> HR Profile
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })
                     )}
                   </tbody>
                 </table>

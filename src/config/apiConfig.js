@@ -1,4 +1,5 @@
 export const baseurl = "https://mobappssolutiondevelopment.com/omca_crm/api/";
+export const IMAGE_BASE_URL = "https://mobappssolutiondevelopment.com/omca_crm/";
 
 const rawBase =
   process.env.REACT_APP_API_BASE_URL || baseurl;
