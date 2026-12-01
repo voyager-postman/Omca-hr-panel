@@ -107,7 +107,12 @@ export default function StaffManagement() {
       const hd = detail.hrDetails || {};
       const bd = hd.bankDetails || {};
       setForm({
-        hrRole: detail.hrRole || detail.effectiveHrRole || "Employee",
+        hrRole:
+          detail.hrRole ||
+          detail.effectiveHrRole ||
+          staff.effectiveHrRole ||
+          staff.hrRole ||
+          "Employee",
         hrDetails: {
           employeeCode: hd.employeeCode || "",
           joiningDate: hd.joiningDate ? String(hd.joiningDate).slice(0, 10) : "",
