@@ -1,5 +1,7 @@
+export const baseurl = "https://mobappssolutiondevelopment.com/omca_crm/api/";
+
 const rawBase =
-  process.env.REACT_APP_API_BASE_URL || "https://omcacrm.com/omca/api";
+  process.env.REACT_APP_API_BASE_URL || baseurl;
 
 export const API_BASE_URL = rawBase.replace(/\/+$/, "");
 export const HR_BASE_URL = `${API_BASE_URL}/hr`;
