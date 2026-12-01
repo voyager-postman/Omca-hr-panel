@@ -105,7 +105,7 @@ export default function StaffManagement() {
       const hd = detail.hrDetails || {};
       const bd = hd.bankDetails || {};
       setForm({
-        hrRole: detail.hrRole || "Employee",
+        hrRole: detail.hrRole || detail.effectiveHrRole || "Employee",
         hrDetails: {
           employeeCode: hd.employeeCode || "",
           joiningDate: hd.joiningDate ? String(hd.joiningDate).slice(0, 10) : "",
@@ -301,7 +301,7 @@ export default function StaffManagement() {
                           </td>
                           <td>
                             <span className="hr-badge hr-badge-info mr-1">
-                              {s.hrRole || "Employee"}
+                              {s.hrRole || s.effectiveHrRole || "Employee"}
                             </span>
                             <small className="text-muted d-block">
                               CRM: {s.role || "-"}
@@ -373,7 +373,10 @@ export default function StaffManagement() {
                 <strong>Email:</strong> {viewModal.data.staff?.email}
               </p>
               <p className="mb-1">
-                <strong>HR Role:</strong> {viewModal.data.staff?.hrRole}
+                <strong>HR Role:</strong>{" "}
+                {viewModal.data.staff?.hrRole ||
+                  viewModal.data.staff?.effectiveHrRole ||
+                  "Employee"}
               </p>
               <p className="mb-1">
                 <strong>Employee Code:</strong>{" "}
@@ -533,7 +536,7 @@ export default function StaffManagement() {
                 <option value="">None</option>
                 {managersList.map((m) => (
                   <option key={m._id} value={m._id}>
-                    {m.name} ({m.hrRole || "Employee"})
+                    {m.name} ({m.hrRole || m.effectiveHrRole || "Employee"})
                   </option>
                 ))}
               </select>
