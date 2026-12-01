@@ -24,6 +24,8 @@ const STATUS_CLASS_MAP = {
   Superseded: "hr-badge-muted",
   Inactive: "hr-badge-muted",
   Cancelled: "hr-badge-muted",
+  NotApplicable: "hr-badge-muted",
+  None: "hr-badge-muted",
   Rejected: "hr-badge-danger",
   Absent: "hr-badge-danger",
   MissedPunch: "hr-badge-danger",

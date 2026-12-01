@@ -380,7 +380,7 @@ export default function AttendancePage() {
                 <option value="Present">Present</option>
                 <option value="Late">Late</option>
                 <option value="WFH">WFH</option>
-                <option value="HalfDay">Half Day</option>
+                <option value="Half Day">Half Day</option>
                 <option value="OnLeave">On Leave</option>
                 <option value="Absent">Absent</option>
               </select>
@@ -438,78 +438,81 @@ export default function AttendancePage() {
                         </td>
                       </tr>
                     ) : (
-                      records.map((r) => (
-                        <tr key={r._id}>
-                          <td>{formatDate(r.attendanceDate)}</td>
-                          <td>
-                            <div className="fw-semibold">
-                              {r.userId?.name || "Me"}
-                            </div>
-                            <small className="text-muted">
-                              {r.checkInMeta?.source || "-"}
-                            </small>
-                          </td>
-                          <td>
-                            {formatTime(r.checkIn)}
-                            {r.lateMinutes > 0 && (
-                              <small className="d-block text-danger">
-                                Late: {r.lateMinutes}m
+                      records.map((r) => {
+                        const regStatus =
+                          r.regularization?.status || r.regularizationStatus;
+                        return (
+                          <tr key={r._id}>
+                            <td>{formatDate(r.attendanceDate)}</td>
+                            <td>
+                              <div className="fw-semibold">
+                                {r.userId?.name || "Me"}
+                              </div>
+                              <small className="text-muted">
+                                {r.checkInMeta?.source || "-"}
                               </small>
-                            )}
-                          </td>
-                          <td>{formatTime(r.checkOut)}</td>
-                          <td>
-                            <div>{formatMinutes(r.workingMinutes)}</div>
-                            {r.overtimeMinutes > 0 && (
-                              <small className="text-info">
-                                OT: {formatMinutes(r.overtimeMinutes)}
-                              </small>
-                            )}
-                          </td>
-                          <td>
-                            <StatusBadge
-                              status={r.checkInMeta?.geoFenceStatus || "N/A"}
-                            />
-                          </td>
-                          <td>
-                            <StatusBadge status={r.status} />
-                          </td>
-                          <td>
-                            {r.regularizationStatus &&
-                            r.regularizationStatus !== "None" ? (
-                              <StatusBadge status={r.regularizationStatus} />
-                            ) : (
-                              "-"
-                            )}
-                          </td>
-                          {canApprove && (
-                            <td className="text-right text-nowrap">
-                              {r.regularizationStatus === "Pending" && (
-                                <>
-                                  <button
-                                    type="button"
-                                    className="btn btn-sm btn-success mr-1"
-                                    onClick={() =>
-                                      handleApproveReg(r._id, "Approve")
-                                    }
-                                  >
-                                    Approve
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="btn btn-sm btn-danger"
-                                    onClick={() =>
-                                      handleApproveReg(r._id, "Reject")
-                                    }
-                                  >
-                                    Reject
-                                  </button>
-                                </>
+                            </td>
+                            <td>
+                              {formatTime(r.checkIn)}
+                              {r.lateMinutes > 0 && (
+                                <small className="d-block text-danger">
+                                  Late: {r.lateMinutes}m
+                                </small>
                               )}
                             </td>
-                          )}
-                        </tr>
-                      ))
+                            <td>{formatTime(r.checkOut)}</td>
+                            <td>
+                              <div>{formatMinutes(r.workingMinutes)}</div>
+                              {r.overtimeMinutes > 0 && (
+                                <small className="text-info">
+                                  OT: {formatMinutes(r.overtimeMinutes)}
+                                </small>
+                              )}
+                            </td>
+                            <td>
+                              <StatusBadge
+                                status={r.checkInMeta?.geoFenceStatus || "N/A"}
+                              />
+                            </td>
+                            <td>
+                              <StatusBadge status={r.status} />
+                            </td>
+                            <td>
+                              {regStatus && regStatus !== "None" ? (
+                                <StatusBadge status={regStatus} />
+                              ) : (
+                                "-"
+                              )}
+                            </td>
+                            {canApprove && (
+                              <td className="text-right text-nowrap">
+                                {regStatus === "Pending" && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm btn-success mr-1"
+                                      onClick={() =>
+                                        handleApproveReg(r._id, "Approve")
+                                      }
+                                    >
+                                      Approve
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm btn-danger"
+                                      onClick={() =>
+                                        handleApproveReg(r._id, "Reject")
+                                      }
+                                    >
+                                      Reject
+                                    </button>
+                                  </>
+                                )}
+                              </td>
+                            )}
+                          </tr>
+                        );
+                      })
                     )}
                   </tbody>
                 </table>
