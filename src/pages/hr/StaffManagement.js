@@ -407,63 +407,94 @@ export default function StaffManagement() {
         title="Staff HR Profile Details"
         large
       >
-        {viewModal.data && (
-          <div className="row">
-            <div className="col-md-6 mb-3">
-              <h6 className="text-primary">Basic & HR Info</h6>
-              <p className="mb-1">
-                <strong>Name:</strong> {viewModal.data.staff?.name}
-              </p>
-              <p className="mb-1">
-                <strong>Email:</strong> {viewModal.data.staff?.email}
-              </p>
-              <p className="mb-1">
-                <strong>HR Role:</strong>{" "}
-                {viewModal.data.staff?.hrRole ||
-                  viewModal.data.staff?.effectiveHrRole ||
-                  "Employee"}
-              </p>
-              <p className="mb-1">
-                <strong>Employee Code:</strong>{" "}
-                {viewModal.data.staff?.hrDetails?.employeeCode || "-"}
-              </p>
-              <p className="mb-1">
-                <strong>Department:</strong>{" "}
-                {viewModal.data.staff?.hrDetails?.department || "-"}
-              </p>
-              <p className="mb-1">
-                <strong>Designation:</strong>{" "}
-                {viewModal.data.staff?.hrDetails?.designation || "-"}
-              </p>
-              <p className="mb-1">
-                <strong>Joining Date:</strong>{" "}
-                {formatDate(viewModal.data.staff?.hrDetails?.joiningDate)}
-              </p>
-              <p className="mb-1">
-                <strong>Biometric ID:</strong>{" "}
-                {viewModal.data.staff?.hrDetails?.biometricDeviceId || "-"}
-              </p>
-            </div>
-            <div className="col-md-6 mb-3">
-              <h6 className="text-primary">Current Shift & Salary</h6>
-              <div className="p-2 rounded bg-light border mb-2">
-                <strong>Current Shift:</strong>{" "}
-                {viewModal.data.currentShift?.shiftId?.name ||
-                  viewModal.data.currentShift?.name ||
-                  "Not Assigned"}
+        {viewModal.data && (() => {
+          const st = viewModal.data.staff || {};
+          const hd = st.hrDetails || {};
+          const imgSrc = st.profileImage
+            ? st.profileImage.startsWith("http")
+              ? st.profileImage
+              : `${IMAGE_BASE_URL}${st.profileImage}`
+            : defaultUser;
+          return (
+            <div className="row">
+              <div className="col-md-6 mb-3">
+                <div className="d-flex align-items-center mb-3">
+                  <img
+                    src={imgSrc}
+                    alt={st.name}
+                    className="rounded-circle mr-3"
+                    width="52"
+                    height="52"
+                    style={{ objectFit: "cover" }}
+                    onError={(e) => {
+                      e.currentTarget.src = defaultUser;
+                    }}
+                  />
+                  <div>
+                    <h6 className="mb-0 fw-bold">{st.name}</h6>
+                    <small className="text-muted">{st.email}</small>
+                  </div>
+                </div>
+                <p className="mb-1">
+                  <strong>Phone:</strong>{" "}
+                  {st.phoneCode ? `${st.phoneCode} ` : ""}
+                  {st.phone_no || "-"}
+                </p>
+                <p className="mb-1">
+                  <strong>Country / Gender:</strong> {st.country || "-"}
+                  {st.gender ? ` • ${st.gender}` : ""}
+                </p>
+                <p className="mb-1">
+                  <strong>CRM Role:</strong> {st.role || "-"}
+                </p>
+                <p className="mb-1">
+                  <strong>HR Role:</strong>{" "}
+                  {st.hrRole || st.effectiveHrRole || "Employee"}
+                </p>
+                <p className="mb-1">
+                  <strong>Employee Code:</strong> {hd.employeeCode || "-"}
+                </p>
+                <p className="mb-1">
+                  <strong>Department / Designation:</strong>{" "}
+                  {hd.department || "-"}
+                  {hd.designation ? ` (${hd.designation})` : ""}
+                </p>
+                <p className="mb-1">
+                  <strong>Salary Type / Timezone:</strong>{" "}
+                  {hd.salaryType || "-"} • {hd.workTimezone || "Asia/Kolkata"}
+                </p>
+                <p className="mb-1">
+                  <strong>Geo-Fence Required:</strong>{" "}
+                  {hd.geoFenceRequired ? "Yes" : "No"}
+                </p>
+                <p className="mb-1">
+                  <strong>Joining Date:</strong> {formatDate(hd.joiningDate)}
+                </p>
+                <p className="mb-1">
+                  <strong>Biometric ID:</strong> {hd.biometricDeviceId || "-"}
+                </p>
               </div>
-              <div className="p-2 rounded bg-light border">
-                <strong>Current Salary:</strong>{" "}
-                {viewModal.data.currentSalary
-                  ? `${formatCurrency(
-                      viewModal.data.currentSalary.grossAmount,
-                      viewModal.data.currentSalary.currency
-                    )} (${viewModal.data.currentSalary.salaryType})`
-                  : "Not visible / Not configured"}
+              <div className="col-md-6 mb-3">
+                <h6 className="text-primary">Current Shift & Salary</h6>
+                <div className="p-2 rounded bg-light border mb-2">
+                  <strong>Current Shift:</strong>{" "}
+                  {viewModal.data.currentShift?.shiftId?.name ||
+                    viewModal.data.currentShift?.name ||
+                    "Not Assigned"}
+                </div>
+                <div className="p-2 rounded bg-light border">
+                  <strong>Current Salary:</strong>{" "}
+                  {viewModal.data.currentSalary
+                    ? `${formatCurrency(
+                        viewModal.data.currentSalary.grossAmount,
+                        viewModal.data.currentSalary.currency
+                      )} (${viewModal.data.currentSalary.salaryType})`
+                    : "Not visible / Not configured"}
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
       </Modal>
 
       {/* Edit HR Profile Modal */}
