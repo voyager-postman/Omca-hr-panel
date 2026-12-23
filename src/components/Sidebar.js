@@ -34,18 +34,18 @@ export default function Sidebar() {
       visible: hasPermission("canManageShifts"),
     },
     {
-      path: "/leaves",
-      icon: "fa-calendar-minus-o",
-      label: "Leaves",
-      visible: true,
-    },
-    {
       path: "/holidays",
       icon: "fa-sun-o",
       label: "Holidays",
       visible: true,
     },
     /* Temporarily hidden — uncomment later when needed
+    {
+      path: "/leaves",
+      icon: "fa-calendar-minus-o",
+      label: "Leaves",
+      visible: true,
+    },
     {
       path: "/overtime",
       icon: "fa-hourglass-half",
