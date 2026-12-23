@@ -1,5 +1,5 @@
 import React from "react";
-import logoDark from "../img/logo-dark.png";
+import logoBrand from "../img/logo-web-large2.png";
 
 const STATUS_CLASS_MAP = {
   Present: "hr-badge-success",
@@ -101,11 +101,20 @@ export function Pagination({ page = 1, totalPages = 1, total = 0, onPageChange }
   );
 }
 
-export function LoadingSpinner({ text = "Loading workspace, please wait..." }) {
+export function LoadingSpinner({
+  text = "Loading workspace, please wait...",
+  fullPage = false,
+}) {
   return (
-    <div className="hr-workspace-loader" role="status" aria-live="polite">
+    <div
+      className={`hr-workspace-loader${
+        fullPage ? " hr-workspace-loader-full" : ""
+      }`}
+      role="status"
+      aria-live="polite"
+    >
       <img
-        src={logoDark}
+        src={logoBrand}
         alt="OMCA"
         className="hr-workspace-loader-logo"
       />

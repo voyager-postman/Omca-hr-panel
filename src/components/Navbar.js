@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
-import logo from "../img/logo-dark.png";
+import logo from "../img/logo-web-large2.png";
 import defaultUser from "../img/user.jpg";
 import { useHrAuth } from "../context/HrAuthContext";
 

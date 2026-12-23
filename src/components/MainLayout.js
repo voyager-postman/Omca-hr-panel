@@ -19,11 +19,7 @@ export function ProtectedRoute({ children, requiredPermissions = [] }) {
   const { isAuthenticated, loading, hasAnyPermission } = useHrAuth();
 
   if (loading) {
-    return (
-      <div className="p-5">
-        <LoadingSpinner text="Loading HR workspace..." />
-      </div>
-    );
+    return <LoadingSpinner fullPage text="Loading HR workspace..." />;
   }
 
   if (!isAuthenticated) {
