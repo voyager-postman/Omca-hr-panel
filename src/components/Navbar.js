@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
-import logo from "../img/logo-web-large2.png";
+import logo from "../img/logo-dark.png";
 import defaultUser from "../img/user.jpg";
 import { useHrAuth } from "../context/HrAuthContext";
 
@@ -17,7 +17,9 @@ export default function Navbar() {
     <div className="header">
       <div className="header-left">
         <Link to="/dashboard" className="logo">
-          <img src={logo} width="100" height="48" alt="OMCA HR" />
+          <span className="hr-navbar-logo-wrap">
+            <img src={logo} alt="OMCA HR" />
+          </span>
         </Link>
       </div>
       <a id="toggle_btn" href="#toggle" onClick={(e) => e.preventDefault()}>
