@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import { useHrAuth } from "../context/HrAuthContext";
 
 export default function Sidebar() {
+  // eslint-disable-next-line no-unused-vars
   const { isAdmin, isHR, isManager, hasPermission, hasAnyPermission } =
     useHrAuth();
 
@@ -44,6 +45,7 @@ export default function Sidebar() {
       label: "Holidays",
       visible: true,
     },
+    /* Temporarily hidden — uncomment later when needed
     {
       path: "/overtime",
       icon: "fa-hourglass-half",
@@ -92,6 +94,7 @@ export default function Sidebar() {
       label: "HR Settings & Roles",
       visible: isAdmin || isHR || hasPermission("canManageHRSettings"),
     },
+    */
   ];
 
   return (
