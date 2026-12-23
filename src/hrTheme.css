@@ -233,3 +233,56 @@
   font-size: 12px;
   font-weight: 700;
 }
+
+.hr-workspace-loader {
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  text-align: center;
+}
+
+.hr-workspace-loader-logo {
+  height: 38px;
+  width: auto;
+  object-fit: contain;
+  margin-bottom: 10px;
+}
+
+.hr-workspace-loader-text {
+  font-size: 13px;
+  font-weight: 500;
+  color: #475569;
+  margin: 0 0 10px;
+}
+
+.hr-workspace-loader-bar {
+  width: 150px;
+  height: 3px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.hr-workspace-loader-bar-fill {
+  position: absolute;
+  top: 0;
+  left: -45%;
+  width: 45%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0ba6df 0%, #22c7b8 100%);
+  animation: hrLoaderSlide 1.2s ease-in-out infinite;
+}
+
+@keyframes hrLoaderSlide {
+  0% {
+    left: -45%;
+  }
+  100% {
+    left: 100%;
+  }
+}

@@ -1,4 +1,5 @@
 import React from "react";
+import logoDark from "../img/logo-dark.png";
 
 const STATUS_CLASS_MAP = {
   Present: "hr-badge-success",
@@ -100,11 +101,18 @@ export function Pagination({ page = 1, totalPages = 1, total = 0, onPageChange }
   );
 }
 
-export function LoadingSpinner({ text = "Loading..." }) {
+export function LoadingSpinner({ text = "Loading workspace, please wait..." }) {
   return (
-    <div className="text-center py-5">
-      <div className="spinner-border text-info" role="status" />
-      <p className="mt-2 mb-0 text-muted">{text}</p>
+    <div className="hr-workspace-loader" role="status" aria-live="polite">
+      <img
+        src={logoDark}
+        alt="OMCA"
+        className="hr-workspace-loader-logo"
+      />
+      <p className="hr-workspace-loader-text">{text}</p>
+      <div className="hr-workspace-loader-bar">
+        <div className="hr-workspace-loader-bar-fill" />
+      </div>
     </div>
   );
 }
