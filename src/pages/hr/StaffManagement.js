@@ -411,6 +411,30 @@ export default function StaffManagement() {
         onClose={() => setViewModal({ open: false, data: null })}
         title="Staff HR Profile Details"
         large
+        footer={
+          <>
+            <button
+              type="button"
+              className="btn btn-light"
+              onClick={() => setViewModal({ open: false, data: null })}
+            >
+              Close
+            </button>
+            {canEdit && viewModal.data?.staff && (
+              <button
+                type="button"
+                className="btn hr-btn-primary"
+                onClick={() => {
+                  const target = viewModal.data.staff;
+                  setViewModal({ open: false, data: null });
+                  openEditModal(target);
+                }}
+              >
+                <i className="fa fa-edit mr-1" /> Edit HR Profile
+              </button>
+            )}
+          </>
+        }
       >
         {viewModal.data && (() => {
           const st = viewModal.data.staff || {};
@@ -420,81 +444,167 @@ export default function StaffManagement() {
               ? st.profileImage
               : `${IMAGE_BASE_URL}${st.profileImage}`
             : defaultUser;
+          const hrRoleLabel = st.hrRole || st.effectiveHrRole || "Employee";
+          const shiftName =
+            viewModal.data.currentShift?.shiftId?.name ||
+            viewModal.data.currentShift?.name ||
+            "Not Assigned";
+
           return (
-            <div className="row">
-              <div className="col-md-6 mb-3">
-                <div className="d-flex align-items-center mb-3">
+            <div>
+              {/* Profile Header Banner */}
+              <div className="hr-profile-banner">
+                <div className="d-flex align-items-center gap-3">
                   <img
                     src={imgSrc}
                     alt={st.name}
-                    className="rounded-circle mr-3"
-                    width="52"
-                    height="52"
-                    style={{ objectFit: "cover" }}
+                    className="hr-profile-avatar mr-3"
                     onError={(e) => {
                       e.currentTarget.src = defaultUser;
                     }}
                   />
                   <div>
-                    <h6 className="mb-0 fw-bold">{st.name}</h6>
-                    <small className="text-muted">{st.email}</small>
+                    <h5 className="mb-1 fw-bold" style={{ color: "#002f54" }}>
+                      {st.name}
+                    </h5>
+                    <div className="text-muted small mb-1">
+                      <i className="fa fa-envelope-o mr-1" />
+                      {st.email || "-"}
+                    </div>
+                    <div className="d-flex flex-wrap gap-1 mt-1">
+                      <span className="hr-badge hr-badge-info mr-1">
+                        HR: {hrRoleLabel}
+                      </span>
+                      <span className="hr-badge hr-badge-primary mr-1">
+                        CRM: {st.role || "-"}
+                      </span>
+                      <StatusBadge
+                        status={st.status === 1 ? "Active" : "Inactive"}
+                      />
+                    </div>
                   </div>
                 </div>
-                <p className="mb-1">
-                  <strong>Phone:</strong>{" "}
-                  {st.phoneCode ? `${st.phoneCode} ` : ""}
-                  {st.phone_no || "-"}
-                </p>
-                <p className="mb-1">
-                  <strong>Country / Gender:</strong> {st.country || "-"}
-                  {st.gender ? ` • ${st.gender}` : ""}
-                </p>
-                <p className="mb-1">
-                  <strong>CRM Role:</strong> {st.role || "-"}
-                </p>
-                <p className="mb-1">
-                  <strong>HR Role:</strong>{" "}
-                  {st.hrRole || st.effectiveHrRole || "Employee"}
-                </p>
-                <p className="mb-1">
-                  <strong>Employee Code:</strong> {hd.employeeCode || "-"}
-                </p>
-                <p className="mb-1">
-                  <strong>Department / Designation:</strong>{" "}
-                  {hd.department || "-"}
-                  {hd.designation ? ` (${hd.designation})` : ""}
-                </p>
-                <p className="mb-1">
-                  <strong>Salary Type / Timezone:</strong>{" "}
-                  {hd.salaryType || "-"} • {hd.workTimezone || "Asia/Kolkata"}
-                </p>
-                <p className="mb-1">
-                  <strong>Geo-Fence Required:</strong>{" "}
-                  {hd.geoFenceRequired ? "Yes" : "No"}
-                </p>
-                <p className="mb-1">
-                  <strong>Joining Date:</strong> {formatDate(hd.joiningDate)}
-                </p>
-                <p className="mb-1">
-                  <strong>Biometric ID:</strong> {hd.biometricDeviceId || "-"}
-                </p>
+                {hd.employeeCode && (
+                  <div className="text-right">
+                    <small className="text-muted d-block">Employee Code</small>
+                    <span className="badge badge-dark px-3 py-2">
+                      {hd.employeeCode}
+                    </span>
+                  </div>
+                )}
               </div>
-              <div className="col-md-6 mb-3">
-                <h6 className="text-primary">Current Shift & Salary</h6>
-                <div className="p-2 rounded bg-light border mb-2">
-                  <strong>Current Shift:</strong>{" "}
-                  {viewModal.data.currentShift?.shiftId?.name ||
-                    viewModal.data.currentShift?.name ||
-                    "Not Assigned"}
+
+              {/* 2-Column Info Cards */}
+              <div className="row">
+                <div className="col-md-6 mb-3">
+                  <div className="hr-info-panel">
+                    <div className="hr-info-panel-title">
+                      <i className="fa fa-user-circle-o mr-2 text-info" />
+                      Personal & Contact Info
+                    </div>
+                    <div className="hr-info-row">
+                      <span className="hr-info-label">Phone</span>
+                      <span className="hr-info-value">
+                        {st.phoneCode ? `${st.phoneCode} ` : ""}
+                        {st.phone_no || "-"}
+                      </span>
+                    </div>
+                    <div className="hr-info-row">
+                      <span className="hr-info-label">Country</span>
+                      <span className="hr-info-value">{st.country || "-"}</span>
+                    </div>
+                    <div className="hr-info-row">
+                      <span className="hr-info-label">Gender</span>
+                      <span className="hr-info-value">{st.gender || "-"}</span>
+                    </div>
+                    <div className="hr-info-row">
+                      <span className="hr-info-label">Joining Date</span>
+                      <span className="hr-info-value">
+                        {formatDate(hd.joiningDate)}
+                      </span>
+                    </div>
+                    <div className="hr-info-row">
+                      <span className="hr-info-label">Work Location</span>
+                      <span className="hr-info-value">
+                        {hd.workLocation || "-"}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <div className="p-2 rounded bg-light border">
-                  <strong>Current Salary:</strong>{" "}
-                  {viewModal.data.currentSalary
-                    ? `${formatCurrency(
-                        viewModal.data.currentSalary.grossAmount,
-                        viewModal.data.currentSalary.currency
-                      )} (${viewModal.data.currentSalary.salaryType})`
-                    : "Not visible / Not configured"}
+
+                <div className="col-md-6 mb-3">
+                  <div className="hr-info-panel">
+                    <div className="hr-info-panel-title">
+                      <i className="fa fa-briefcase mr-2 text-info" />
+                      HR & Attendance Config
+                    </div>
+                    <div className="hr-info-row">
+                      <span className="hr-info-label">Department</span>
+                      <span className="hr-info-value">
+                        {hd.department || "-"}
+                      </span>
+                    </div>
+                    <div className="hr-info-row">
+                      <span className="hr-info-label">Designation</span>
+                      <span className="hr-info-value">
+                        {hd.designation || "-"}
+                      </span>
+                    </div>
+                    <div className="hr-info-row">
+                      <span className="hr-info-label">Salary Type</span>
+                      <span className="hr-info-value">
+                        {hd.salaryType || "-"}
+                      </span>
+                    </div>
+                    <div className="hr-info-row">
+                      <span className="hr-info-label">Timezone</span>
+                      <span className="hr-info-value">
+                        {hd.workTimezone || "Asia/Kolkata"}
+                      </span>
+                    </div>
+                    <div className="hr-info-row">
+                      <span className="hr-info-label">Geo-Fence / Bio ID</span>
+                      <span className="hr-info-value">
+                        {hd.geoFenceRequired ? "Required" : "Optional"} •{" "}
+                        {hd.biometricDeviceId || "No Bio ID"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Current Shift & Salary Summary */}
+              <div className="row">
+                <div className="col-md-6 mb-2">
+                  <div className="hr-summary-box">
+                    <div className="hr-summary-icon">
+                      <i className="fa fa-clock-o" />
+                    </div>
+                    <div>
+                      <small className="text-muted d-block">Current Shift</small>
+                      <strong style={{ color: "#002f54" }}>{shiftName}</strong>
+                    </div>
+                  </div>
+                </div>
+                <div className="col-md-6 mb-2">
+                  <div className="hr-summary-box is-teal">
+                    <div className="hr-summary-icon">
+                      <i className="fa fa-money" />
+                    </div>
+                    <div>
+                      <small className="text-muted d-block">
+                        Current Salary
+                      </small>
+                      <strong style={{ color: "#002f54" }}>
+                        {viewModal.data.currentSalary
+                          ? `${formatCurrency(
+                              viewModal.data.currentSalary.grossAmount,
+                              viewModal.data.currentSalary.currency
+                            )} (${viewModal.data.currentSalary.salaryType})`
+                          : "Not visible / Not configured"}
+                      </strong>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
