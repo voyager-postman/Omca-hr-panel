@@ -32,8 +32,9 @@ const handleAuthError = (error) => {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
       localStorage.removeItem(PERMS_KEY);
-      if (window.location.pathname !== "/") {
-        window.location.href = "/";
+      const loginPath = `${process.env.PUBLIC_URL || ""}/`;
+      if (window.location.pathname !== loginPath) {
+        window.location.href = loginPath;
       }
     }
   }

@@ -1,5 +1,6 @@
 {
   "name": "omca-hr-panel",
+  "homepage": "https://omcacrm.com/hr",
   "version": "1.0.0",
   "private": true,
   "dependencies": {

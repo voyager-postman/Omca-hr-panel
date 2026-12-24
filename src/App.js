@@ -26,7 +26,7 @@ import SettingsPage from "./pages/hr/SettingsPage";
 export default function App() {
   return (
     <HrAuthProvider>
-      <Router>
+      <Router basename={process.env.PUBLIC_URL || ""}>
         <Routes>
           <Route path="/" element={<Login />} />
 
